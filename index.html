@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abhishek Hariram Yadav — Sr Software Engineer | Interactive Resume</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Sticky Interactive Toolbar -->
+  <header class="toolbar no-print" aria-label="Resume Controls">
+    <div class="toolbar-inner">
+      <nav class="quick-nav" aria-label="Section navigation">
+        <a href="#profile" class="nav-pill active" data-section="profile">Profile</a>
+        <a href="#experience" class="nav-pill" data-section="experience">Experience</a>
+        <a href="#projects" class="nav-pill" data-section="projects">Projects</a>
+        <a href="#skills" class="nav-pill" data-section="skills">Skills</a>
+        <a href="#education" class="nav-pill" data-section="education">Education</a>
+        <a href="#certificates" class="nav-pill" data-section="certificates">Certificates</a>
+        <a href="#publications" class="nav-pill" data-section="publications">Publications</a>
+        <a href="#interests" class="nav-pill" data-section="interests">Interests</a>
+      </nav>
+
+      <div class="toolbar-actions">
+        <div class="search-box">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Search skills, roles, projects... (/)"
+            aria-label="Search resume"
+          />
+          <button type="button" id="clearSearchBtn" class="icon-btn hidden" title="Clear search" aria-label="Clear search">
+            &times;
+          </button>
+        </div>
+
+        <div class="view-toggle" role="group" aria-label="Layout view mode">
+          <button type="button" class="view-btn active" data-view="resume" title="Two-column Resume View">
+            Resume
+          </button>
+          <button type="button" class="view-btn" data-view="timeline" title="Chronological Timeline View">
+            Timeline
+          </button>
+        </div>
+
+        <button type="button" id="themeToggle" class="action-btn" title="Toggle Dark/Light Theme" aria-label="Toggle color theme">
+          <svg class="icon sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+
+        <button type="button" id="printBtn" class="action-btn primary-btn" title="Print or Save as PDF">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect width="12" height="8" x="6" y="14"></rect>
+          </svg>
+          <span>Print / PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Active Filter Banner -->
+  <div id="filterBanner" class="filter-banner hidden no-print" role="status" aria-live="polite">
+    <div class="filter-banner-inner">
+      <span id="filterSummaryText"></span>
+      <button type="button" id="resetFiltersBtn" class="reset-filter-btn">Clear Filter</button>
+    </div>
+  </div>
+
+  <!-- Main Resume Sheet -->
+  <main class="resume-sheet" id="resumeSheet">
+    <!-- Hero / Header -->
+    <section class="hero-header" id="heroHeader" aria-label="Candidate Header">
+      <!-- Populated by js/app.js -->
+    </section>
+
+    <!-- Two-Column Resume View -->
+    <div id="resumeGrid" class="resume-grid">
+      <!-- Left Column -->
+      <div class="col-left">
+        <section id="profile" class="resume-section" data-section-block="profile">
+          <div class="section-heading">
+            <span class="section-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg>
+            </span>
+            <h2>PROFILE</h2>
+          </div>
+          <div class="section-body" id="profileContent"></div>
+        </section>
+
+        <section id="experience" class="resume-section" data-section-block="experience">
+          <div class="section-heading section-heading-with-controls">
+            <div class="section-heading-title">
+              <span class="section-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 4h4c1.1 0 2 .9 2 2v1h4c1.1 0 2 .9 2 2v10c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V9c0-1.1.9-2 2-2h4V6c0-1.1.9-2 2-2zm4 3V6h-4v1h4z"/></svg>
+              </span>
+              <h2>PROFESSIONAL EXPERIENCE</h2>
+            </div>
+            <button type="button" id="toggleAllExpBtn" class="mini-control-btn no-print">Collapse All</button>
+          </div>
+          <div class="section-body" id="experienceContent"></div>
+        </section>
+
+        <section id="publications" class="resume-section" data-section-block="publications">
+          <div class="section-heading">
+            <span class="section-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+            </span>
+            <h2>PUBLICATIONS</h2>
+          </div>
+          <div class="section-body" id="publicationsContent"></div>
+        </section>
+      </div>
+
+      <!-- Right Column -->
+      <div class="col-right">
+        <section id="projects" class="resume-section" data-section-block="projects">
+          <div class="section-heading">
+            <span class="section-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+            </span>
+            <h2>PROJECTS</h2>
+          </div>
+          <div class="section-body" id="projectsContent"></div>
+        </section>
+
+        <section id="skills" class="resume-section" data-section-block="skills">
+          <div class="section-heading section-heading-with-controls">
+            <div class="section-heading-title">
+              <span class="section-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 2.4 1.2 4.5 3 5.7V17c0 .6.4 1 1 1h6c.6 0 1-.4 1-1v-2.3c1.8-1.2 3-3.3 3-5.7a7 7 0 0 0-7-7zm-2 18h4v2h-4v-2z"/></svg>
+              </span>
+              <h2>SKILLS</h2>
+            </div>
+            <span class="hint-text no-print">Click a skill to filter</span>
+          </div>
+          <div class="section-body" id="skillsContent"></div>
+        </section>
+
+        <section id="education" class="resume-section" data-section-block="education">
+          <div class="section-heading">
+            <span class="section-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 1 9l11 6 9-4.91V17h2V9L12 3zm-7 9.18V16l7 4 7-4v-3.82l-7 3.82-7-3.82z"/></svg>
+            </span>
+            <h2>EDUCATION</h2>
+          </div>
+          <div class="section-body" id="educationContent"></div>
+        </section>
+
+        <section id="certificates" class="resume-section" data-section-block="certificates">
+          <div class="section-heading">
+            <span class="section-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a6 6 0 0 0-6 6c0 2.1 1.1 3.9 2.7 5L7 22l5-3 5 3-1.7-9c1.6-1.1 2.7-2.9 2.7-5a6 6 0 0 0-6-6z"/></svg>
+            </span>
+            <h2>CERTIFICATES</h2>
+          </div>
+          <div class="section-body" id="certificatesContent"></div>
+        </section>
+
+        <section id="interests" class="resume-section" data-section-block="interests">
+          <div class="section-heading">
+            <span class="section-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            </span>
+            <h2>INTERESTS</h2>
+          </div>
+          <div class="section-body" id="interestsContent"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Chronological Timeline View (hidden by default) -->
+    <section id="timelineView" class="timeline-view hidden" aria-label="Chronological Timeline">
+      <div class="timeline-header">
+        <h2>Career &amp; Education Timeline</h2>
+        <p class="timeline-subtitle">Chronological progression from 2015 to Present</p>
+      </div>
+      <div id="timelineContainer" class="timeline-container"></div>
+    </section>
+  </main>
+
+  <!-- Project Detail Modal -->
+  <div id="projectModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="modal-badge">Project Details</span>
+          <h3 id="modalTitle"></h3>
+        </div>
+        <button type="button" id="closeModalBtn" class="icon-btn modal-close" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden no-print" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
