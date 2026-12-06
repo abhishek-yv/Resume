@@ -19,7 +19,7 @@
     Angular: /\bAngular\b/i,
     Python: /\bPython\b/i,
     Microservices: /\bMicroservices?\b/i,
-    "Java Script": /Java\s*Script/i,
+    JavaScript: /Java\s*Script/i,
     AWS: /\bAWS\b/i,
     "PL/SQL": /\bPL\/SQL\b/i,
     Maven: /\bMaven\b/i,
@@ -42,6 +42,8 @@
     timelineContainer: document.getElementById("timelineContainer"),
     filterBanner: document.getElementById("filterBanner"),
     filterSummaryText: document.getElementById("filterSummaryText"),
+    jumpMatchBtn: document.getElementById("jumpMatchBtn"),
+    shareFilterBtn: document.getElementById("shareFilterBtn"),
     resetFiltersBtn: document.getElementById("resetFiltersBtn"),
     searchInput: document.getElementById("searchInput"),
     clearSearchBtn: document.getElementById("clearSearchBtn"),
@@ -104,6 +106,42 @@
 
   function hasActiveFilter() {
     return Boolean(state.activeSkill || state.searchQuery.trim());
+  }
+
+  function syncUrlState() {
+    try {
+      const params = new URLSearchParams();
+      if (state.activeSkill) params.set("skill", state.activeSkill);
+      if (state.searchQuery.trim()) params.set("q", state.searchQuery.trim());
+      if (state.viewMode === "timeline") params.set("view", "timeline");
+      const query = params.toString();
+      const nextUrl = `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`;
+      window.history.replaceState(null, "", nextUrl);
+    } catch {
+      // Ignore history errors on restricted origins
+    }
+  }
+
+  function findMatchingSkillForTech(techLabel) {
+    const normalized = techLabel.trim().toLowerCase();
+    return (
+      data.skills.find((s) => s.toLowerCase() === normalized) ||
+      data.skills.find((s) => SKILL_PATTERNS[s] && SKILL_PATTERNS[s].test(techLabel)) ||
+      null
+    );
+  }
+
+  function applyTechFilter(techLabel) {
+    const matchedSkill = findMatchingSkillForTech(techLabel);
+    if (matchedSkill) {
+      state.activeSkill = state.activeSkill === matchedSkill ? null : matchedSkill;
+    } else {
+      const nextQuery = state.searchQuery.trim().toLowerCase() === techLabel.toLowerCase() ? "" : techLabel;
+      state.searchQuery = nextQuery;
+      dom.searchInput.value = nextQuery;
+      dom.clearSearchBtn.classList.toggle("hidden", !nextQuery);
+    }
+    renderAllDynamic();
   }
 
   function showToast(message) {
@@ -181,10 +219,25 @@
         </div>
       </div>
 
-      <div class="hero-avatar-wrap" aria-label="Candidate monogram">
-        <div class="avatar-circle" title="${escapeHtml(h.name)}">${escapeHtml(h.initials)}</div>
+      <div class="hero-avatar-wrap" aria-label="Candidate avatar">
+        <div class="avatar-circle" title="${escapeHtml(h.name)}">
+          ${
+            h.photo
+              ? `<img src="${escapeHtml(h.photo)}" alt="${escapeHtml(h.name)}" data-avatar-img />`
+              : escapeHtml(h.initials)
+          }
+        </div>
       </div>
     `;
+
+    const avatarImg = dom.heroHeader.querySelector("[data-avatar-img]");
+    if (avatarImg) {
+      avatarImg.addEventListener("error", () => {
+        const parent = avatarImg.parentElement;
+        avatarImg.remove();
+        if (parent) parent.textContent = h.initials;
+      });
+    }
 
     dom.heroHeader.querySelectorAll(".copy-chip").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -289,15 +342,23 @@
         const { matchesAll } = textMatchesFilters(pub.title);
         if (matchesAll) matchCount++;
         const dimClass = filtering && !matchesAll ? "is-dimmed" : "";
+        const actionHtml = pub.url
+          ? `<a href="${escapeHtml(pub.url)}" target="_blank" rel="noopener noreferrer" class="pub-link-btn no-print" title="Open publication">
+               <span>Open Link</span>
+               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                 <path d="M7 17 17 7M7 7h10v10"/>
+               </svg>
+             </a>`
+          : `<button type="button" class="pub-link-btn no-print" data-open-project="${escapeHtml(pub.relatedProjectId)}" title="View related project summary">
+               <span>View Project</span>
+               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                 <path d="M7 17 17 7M7 7h10v10"/>
+               </svg>
+             </button>`;
         return `
           <div class="pub-item ${dimClass}">
             <span class="pub-title">${highlightText(pub.title)}</span>
-            <button type="button" class="pub-link-btn no-print" data-open-project="${escapeHtml(pub.relatedProjectId)}" title="View related project summary">
-              <span>View Project</span>
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
-                <path d="M7 17 17 7M7 7h10v10"/>
-              </svg>
-            </button>
+            ${actionHtml}
           </div>
         `;
       })
@@ -329,13 +390,28 @@
               <span class="project-inspect no-print">Details &rarr;</span>
             </div>
             <div class="project-tech-list">
-              ${proj.techStack.map((tech) => `<span class="tech-chip">${highlightText(tech)}</span>`).join("")}
+              ${proj.techStack
+                .map((tech) => {
+                  const matchedSkill = findMatchingSkillForTech(tech);
+                  const isActive =
+                    (matchedSkill && state.activeSkill === matchedSkill) ||
+                    (!matchedSkill && state.searchQuery.trim().toLowerCase() === tech.toLowerCase());
+                  return `<button type="button" class="tech-chip ${isActive ? "active" : ""}" data-tech="${escapeHtml(tech)}" title="Filter by ${escapeHtml(tech)}">${highlightText(tech)}</button>`;
+                })
+                .join("")}
             </div>
             <p class="project-desc">${highlightText(proj.description)}</p>
           </article>
         `;
       })
       .join("");
+
+    dom.projectsContent.querySelectorAll("[data-tech]").forEach((chip) => {
+      chip.addEventListener("click", (e) => {
+        e.stopPropagation();
+        applyTechFilter(chip.dataset.tech);
+      });
+    });
 
     dom.projectsContent.querySelectorAll(".project-card").forEach((card) => {
       const open = () => openProjectModal(card.dataset.projectId);
@@ -443,6 +519,7 @@
   }
 
   function renderTimeline() {
+    const filtering = hasActiveFilter();
     const items = [
       ...data.experience.map((exp) => ({
         kind: "Experience",
@@ -463,23 +540,36 @@
     dom.timelineContainer.innerHTML = items
       .map((item) => {
         const isEdu = item.kind === "Education";
+        const baseText = `${item.title} ${item.sub} ${item.period}`;
+        let nodeMatches = false;
+
         const body = item.engagements
           ? item.engagements
-              .map(
-                (eng) => `
-                  <div class="engagement-block">
+              .map((eng) => {
+                const engText = `${baseText} ${eng.client} ${eng.title} ${eng.bullets.join(" ")}`;
+                const { matchesAll } = textMatchesFilters(engText);
+                if (matchesAll) nodeMatches = true;
+                const dimClass = filtering && !matchesAll ? "is-dimmed" : "";
+                return `
+                  <div class="engagement-block ${dimClass}">
                     <h4 class="engagement-title">${highlightText(eng.client)} | ${highlightText(eng.title)}</h4>
                     <ul class="bullet-list">
                       ${eng.bullets.map((b) => `<li>${highlightText(b)}</li>`).join("")}
                     </ul>
                   </div>
-                `
-              )
+                `;
+              })
               .join("")
           : "";
 
+        if (!item.engagements) {
+          nodeMatches = textMatchesFilters(baseText).matchesAll;
+        }
+
+        const nodeClass = filtering ? (nodeMatches ? "is-match" : "is-dimmed") : "";
+
         return `
-          <article class="timeline-node ${isEdu ? "timeline-edu" : ""}">
+          <article class="timeline-node ${isEdu ? "timeline-edu" : ""} ${nodeClass}">
             <div class="timeline-badge-row">
               <span class="timeline-type-badge">${escapeHtml(item.kind)}</span>
               <span class="timeline-period">${highlightText(item.period)}</span>
@@ -510,6 +600,7 @@
         : "No direct matches in Experience, Projects, or Certificates";
 
     dom.filterSummaryText.textContent = `Filtered by ${parts.join(" + ")} — ${detail}`;
+    dom.jumpMatchBtn.classList.toggle("hidden", totalMatches === 0);
     dom.filterBanner.classList.remove("hidden");
   }
 
@@ -524,6 +615,7 @@
     renderInterests();
     renderTimeline();
     updateFilterBanner(expMatches, projMatches, certMatches);
+    syncUrlState();
   }
 
   /* ========================================================================
@@ -543,17 +635,23 @@
       <p>${escapeHtml(proj.description)}</p>
       <div class="modal-tech-heading">Technologies Listed</div>
       <div class="project-tech-list">
-        ${proj.techStack.map((t) => `<span class="tech-chip">${escapeHtml(t)}</span>`).join("")}
+        ${proj.techStack.map((t) => `<button type="button" class="tech-chip" data-modal-tech="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join("")}
       </div>
       ${
         matchingSkills.length
           ? `<div class="modal-tech-heading">Matched Core Skills</div>
              <div class="project-tech-list">
-               ${matchingSkills.map((s) => `<span class="tech-chip">${escapeHtml(s)}</span>`).join("")}
+               ${matchingSkills.map((s) => `<button type="button" class="tech-chip" data-modal-tech="${escapeHtml(s)}">${escapeHtml(s)}</button>`).join("")}
              </div>`
           : ""
       }
     `;
+    dom.modalBody.querySelectorAll("[data-modal-tech]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        closeProjectModal();
+        applyTechFilter(btn.dataset.modalTech);
+      });
+    });
     dom.projectModal.classList.remove("hidden");
     dom.closeModalBtn.focus();
   }
@@ -580,6 +678,36 @@
       dom.timelineView.classList.add("hidden");
       dom.resumeGrid.classList.remove("hidden");
     }
+    syncUrlState();
+  }
+
+  function initFromUrl() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const skillParam = params.get("skill");
+      const queryParam = params.get("q");
+      const viewParam = params.get("view");
+
+      if (skillParam) {
+        const matched = findMatchingSkillForTech(skillParam);
+        if (matched) state.activeSkill = matched;
+      }
+      if (queryParam) {
+        state.searchQuery = queryParam;
+        dom.searchInput.value = queryParam;
+        dom.clearSearchBtn.classList.remove("hidden");
+      }
+      if (viewParam === "timeline") {
+        state.viewMode = "timeline";
+        dom.viewBtns.forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === "timeline");
+        });
+        dom.resumeGrid.classList.add("hidden");
+        dom.timelineView.classList.remove("hidden");
+      }
+    } catch {
+      // Ignore URL parse errors
+    }
   }
 
   function initTheme() {
@@ -602,6 +730,18 @@
       dom.clearSearchBtn.classList.add("hidden");
       renderAllDynamic();
       dom.searchInput.focus();
+    });
+
+    dom.jumpMatchBtn.addEventListener("click", () => {
+      const container = state.viewMode === "timeline" ? dom.timelineView : dom.resumeGrid;
+      const firstMatch = container.querySelector(".is-match");
+      if (firstMatch) {
+        firstMatch.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    });
+
+    dom.shareFilterBtn.addEventListener("click", () => {
+      copyToClipboard(window.location.href, "Shareable link");
     });
 
     dom.resetFiltersBtn.addEventListener("click", () => {
@@ -695,6 +835,7 @@
      Init
      ======================================================================== */
   initTheme();
+  initFromUrl();
   renderHeader();
   renderAllDynamic();
   bindEvents();

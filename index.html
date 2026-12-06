@@ -4,6 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Abhishek Hariram Yadav — Sr Software Engineer | Interactive Resume</title>
+  <meta
+    name="description"
+    content="Interactive resume of Abhishek Hariram Yadav, Sr Software Engineer with 4 years of experience in Java, Spring Boot, Microservices, React, Angular, and Kafka."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Abhishek Hariram Yadav — Sr Software Engineer" />
+  <meta
+    property="og:description"
+    content="Interactive resume showcasing experience at Mphasis Limited (JPMC) and Capgemini (General Electric, Disneyland Paris), projects, skills, and education."
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23182b3e'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Georgia,serif' font-size='26' font-weight='700'%3EAY%3C/text%3E%3C/svg%3E"
+  />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -79,7 +94,11 @@
   <div id="filterBanner" class="filter-banner hidden no-print" role="status" aria-live="polite">
     <div class="filter-banner-inner">
       <span id="filterSummaryText"></span>
-      <button type="button" id="resetFiltersBtn" class="reset-filter-btn">Clear Filter</button>
+      <div class="filter-banner-actions">
+        <button type="button" id="jumpMatchBtn" class="banner-secondary-btn hidden">Jump to First Match</button>
+        <button type="button" id="shareFilterBtn" class="banner-secondary-btn">Copy Link</button>
+        <button type="button" id="resetFiltersBtn" class="reset-filter-btn">Clear Filter</button>
+      </div>
     </div>
   </div>
 

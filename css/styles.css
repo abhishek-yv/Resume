@@ -320,8 +320,31 @@ mark {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  flex-wrap: wrap;
   font-size: 13px;
   font-weight: 500;
+}
+
+.filter-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.banner-secondary-btn {
+  border: 1px solid var(--accent);
+  background: var(--bg-sheet);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  transition: background-color var(--transition);
+}
+
+.banner-secondary-btn:hover {
+  background: var(--bg-card-hover);
 }
 
 .reset-filter-btn {
@@ -816,6 +839,19 @@ mark {
   background: var(--slate-band);
   color: var(--text-secondary);
   border: 1px solid var(--slate-border);
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+
+button.tech-chip:hover {
+  border-color: var(--accent);
+  color: var(--text-primary);
+  background: var(--accent-soft);
+}
+
+button.tech-chip.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
 }
 
 .project-desc {
@@ -1016,6 +1052,16 @@ mark {
   border-radius: var(--radius-md);
   padding: 16px 18px;
   box-shadow: var(--shadow-card);
+  transition: border-color var(--transition), opacity var(--transition);
+}
+
+.timeline-node.is-match {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.timeline-node.is-dimmed {
+  opacity: 0.35;
 }
 
 .timeline-node::before {
@@ -1269,5 +1315,19 @@ mark {
   .copy-chip,
   .project-inspect {
     display: none !important;
+  }
+
+  .section-heading {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .exp-company-card,
+  .engagement-block,
+  .project-card,
+  .edu-item,
+  .pub-item {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }

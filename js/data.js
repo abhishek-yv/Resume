@@ -12,7 +12,8 @@ window.RESUME_DATA = {
     github: "github.com/abhishek-yv",
     githubUrl: "https://github.com/abhishek-yv",
     dob: "16th August 1999",
-    initials: "AY"
+    initials: "AY",
+    photo: ""
   },
   profile:
     "Dedicated and efficient software engineer with 4 years of experience specializing in Software development. Seeking to apply expertise in building robust, scalable applications and improving software performance in a dynamic and innovative environment.",
@@ -78,7 +79,8 @@ window.RESUME_DATA = {
     {
       id: "pub-video-nn",
       title: "Real-Time Video to Text Summarization using NN",
-      relatedProjectId: "proj-video-nn"
+      relatedProjectId: "proj-video-nn",
+      url: ""
     }
   ],
   projects: [
@@ -96,7 +98,7 @@ window.RESUME_DATA = {
       techStack: ["Java", "Spring boot", "MySQL", "Angular", "HTML/CSS"],
       techRaw: "Java-Spring boot-MySQL-Angular-HTML/CSS",
       description:
-        "This system has 3 end users who can log in and perform the assigned task as per there role"
+        "This system has 3 end users who can log in and perform the assigned task as per their role"
     },
     {
       id: "proj-voting",
@@ -113,7 +115,7 @@ window.RESUME_DATA = {
     "Angular",
     "Python",
     "Microservices",
-    "Java Script",
+    "JavaScript",
     "AWS",
     "PL/SQL",
     "Maven",
@@ -148,7 +150,7 @@ window.RESUME_DATA = {
   ],
   certificates: [
     "Agile Software Development",
-    "AWS Technical Essentials.",
+    "AWS Technical Essentials",
     "AWS Migration Ambassador Foundations (Business)",
     "PL/SQL Complete guide (Udemy)"
   ],
